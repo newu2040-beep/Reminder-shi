@@ -1,0 +1,110 @@
+package com.example.ui.theme
+
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.example.model.DarkModeConfig
+import com.example.model.ThemePreset
+
+@Composable
+fun RemindershiTheme(
+    preset: ThemePreset = ThemePreset.NATURAL_TONES,
+    themePreset: ThemePreset = preset,
+    darkModeConfig: DarkModeConfig = DarkModeConfig.SYSTEM,
+    darkTheme: Boolean? = null,
+    content: @Composable () -> Unit
+) {
+    val activePreset = if (themePreset != ThemePreset.NATURAL_TONES) themePreset else preset
+    val isDark = darkTheme ?: when (darkModeConfig) {
+        DarkModeConfig.SYSTEM -> isSystemInDarkTheme()
+        DarkModeConfig.LIGHT -> false
+        DarkModeConfig.DARK -> true
+    }
+
+    val colorScheme = if (isDark) {
+        darkColorScheme(
+            primary = activePreset.primaryDark,
+            onPrimary = Color(0xFF381E72),
+            primaryContainer = Color(0xFF4F378B),
+            onPrimaryContainer = Color(0xFFEADDFF),
+            secondary = activePreset.secondaryDark,
+            onSecondary = Color(0xFF003738),
+            secondaryContainer = Color(0xFF1D4044),
+            onSecondaryContainer = Color(0xFFB2F5EA),
+            tertiary = activePreset.tertiaryDark,
+            onTertiary = Color(0xFF5C1D00),
+            tertiaryContainer = Color(0xFF3E2415),
+            onTertiaryContainer = Color(0xFFFFDBCF),
+            background = activePreset.backgroundDark,
+            onBackground = Color(0xFFE6E1E5),
+            surface = activePreset.surfaceDark,
+            onSurface = Color(0xFFE6E1E5),
+            surfaceVariant = activePreset.surfaceVariantDark,
+            onSurfaceVariant = Color(0xFFCAC4D0),
+            outline = Color(0xFF938F99),
+            outlineVariant = Color(0xFF49454F),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005)
+        )
+    } else {
+        lightColorScheme(
+            primary = activePreset.primaryLight,
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFFEADDFF),
+            onPrimaryContainer = Color(0xFF21005D),
+            secondary = activePreset.secondaryLight,
+            onSecondary = Color.White,
+            secondaryContainer = Color(0xFFE6FFFA),
+            onSecondaryContainer = Color(0xFF234E52),
+            tertiary = activePreset.tertiaryLight,
+            onTertiary = Color.White,
+            tertiaryContainer = Color(0xFFFFEDD5),
+            onTertiaryContainer = Color(0xFF7C2D12),
+            background = activePreset.backgroundLight,
+            onBackground = Color(0xFF1D1B20),
+            surface = activePreset.surfaceLight,
+            onSurface = Color(0xFF1D1B20),
+            surfaceVariant = activePreset.surfaceVariantLight,
+            onSurfaceVariant = Color(0xFF49454F),
+            outline = Color(0xFFCAC4D0),
+            outlineVariant = Color(0xFFE9D5FF),
+            error = Color(0xFFBA1A1A),
+            onError = Color.White
+        )
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            window.statusBarColor = Color.Transparent.toArgb()
+            window.navigationBarColor = Color.Transparent.toArgb()
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = !isDark
+            insetsController.isAppearanceLightNavigationBars = !isDark
+        }
+    }
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = Typography,
+        content = content
+    )
+}
+
+@Composable
+fun MyApplicationTheme(
+    content: @Composable () -> Unit
+) {
+    RemindershiTheme(content = content)
+}
+
+

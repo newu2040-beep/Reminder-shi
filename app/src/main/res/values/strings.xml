@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">REMINDERSHI</string>
+    <string name="device_admin_description">Commitment Lock: Protects REMINDERSHI from being uninstalled during active focus sessions to guarantee your productivity commitment.</string>
+    <string name="accessibility_service_description">REMINDERSHI uses this service solely to detect when a distracting blocked app is opened during your active focus session and display the task completion overlay.</string>
+    <string name="dev_credit">Made with ❤️ by Rahul Shah</string>
+    <string name="block_overlay_title">STOP SCROLLING</string>
+    <string name="block_overlay_subtitle">Complete your task and take a photo proof to unlock your apps.</string>
+    <string name="emergency_unlock">Emergency Unlock</string>
+    <string name="go_to_app">Open REMINDERSHI</string>
+</resources>

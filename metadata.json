@@ -1,0 +1,6 @@
+{
+  "name": "REMINDERSHI",
+  "description": "Task-accountability productivity app with app blocking, camera photo proof, and focus commitment lock",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
