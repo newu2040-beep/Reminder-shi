@@ -129,7 +129,11 @@ fun PhotoCaptureScreen(
         contract = ActivityResultContracts.TakePicture()
     ) { success ->
         if (success && tempPhotoFile.exists()) {
-            val bitmap = BitmapFactory.decodeFile(tempPhotoFile.absolutePath)
+            val options = BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+                inSampleSize = 2
+            }
+            val bitmap = BitmapFactory.decodeFile(tempPhotoFile.absolutePath, options)
             if (bitmap != null) {
                 capturedBitmap = bitmap
                 capturedPhotoPath = tempPhotoFile.absolutePath
@@ -144,11 +148,16 @@ fun PhotoCaptureScreen(
         if (uri != null) {
             try {
                 val inputStream = context.contentResolver.openInputStream(uri)
-                val bitmap = BitmapFactory.decodeStream(inputStream)
+                val options = BitmapFactory.Options().apply {
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                    inSampleSize = 2
+                }
+                val bitmap = BitmapFactory.decodeStream(inputStream, null, options)
+                inputStream?.close()
                 if (bitmap != null) {
                     val savedFile = File(context.filesDir, "proof_${System.currentTimeMillis()}.jpg")
                     val out = FileOutputStream(savedFile)
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
                     out.flush()
                     out.close()
                     capturedBitmap = bitmap

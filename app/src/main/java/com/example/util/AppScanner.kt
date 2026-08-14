@@ -233,20 +233,16 @@ object AppScanner {
 
 fun Drawable.toComposeImageBitmap(): ImageBitmap? {
     return try {
-        val bitmap = when (this) {
-            is BitmapDrawable -> this.bitmap
-            else -> {
-                val width = intrinsicWidth.takeIf { it > 0 } ?: 96
-                val height = intrinsicHeight.takeIf { it > 0 } ?: 96
-                val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                val canvas = Canvas(bmp)
-                setBounds(0, 0, canvas.width, canvas.height)
-                draw(canvas)
-                bmp
-            }
-        }
-        bitmap.asImageBitmap()
-    } catch (e: Exception) {
+        val width = intrinsicWidth.takeIf { it in 1..256 } ?: 96
+        val height = intrinsicHeight.takeIf { it in 1..256 } ?: 96
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val oldBounds = bounds
+        setBounds(0, 0, width, height)
+        draw(canvas)
+        bounds = oldBounds
+        bmp.asImageBitmap()
+    } catch (e: Throwable) {
         null
     }
 }
