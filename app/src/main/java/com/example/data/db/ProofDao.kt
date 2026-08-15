@@ -24,4 +24,7 @@ interface ProofDao {
 
     @Query("SELECT COUNT(*) FROM proof_photos")
     fun getTotalProofsCount(): Flow<Int>
+
+    @Query("DELETE FROM proof_photos")
+    suspend fun clearAllProofs()
 }

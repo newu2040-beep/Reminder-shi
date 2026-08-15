@@ -90,7 +90,7 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     val userEmail: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_USER_EMAIL] ?: "rs6845452@gmail.com"
+        prefs[KEY_USER_EMAIL] ?: "hello@focus.app"
     }
 
     val userBio: Flow<String> = dataStore.data.map { prefs ->
@@ -313,5 +313,9 @@ class UserPreferencesRepository(private val context: Context) {
             "com.tinder",
             "com.discord"
         )
+    }
+
+    suspend fun clearAll() {
+        dataStore.edit { it.clear() }
     }
 }

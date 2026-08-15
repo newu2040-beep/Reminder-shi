@@ -129,6 +129,38 @@ enum class ThemePreset(
         backgroundDark = Color(0xFF090A0F),
         surfaceDark = Color(0xFF141722),
         surfaceVariantDark = Color(0xFF1F2435)
+    ),
+    AMOLED_DARK(
+        title = "AMOLED Dark",
+        description = "True black for AMOLED displays with bright accents",
+        primaryLight = Color(0xFF000000),
+        secondaryLight = Color(0xFF000000),
+        tertiaryLight = Color(0xFF000000),
+        backgroundLight = Color(0xFFF0F0F0),
+        surfaceLight = Color(0xFFFFFFFF),
+        surfaceVariantLight = Color(0xFFE0E0E0),
+        primaryDark = Color(0xFFBB86FC),
+        secondaryDark = Color(0xFF03DAC6),
+        tertiaryDark = Color(0xFFCF6679),
+        backgroundDark = Color(0xFF000000),
+        surfaceDark = Color(0xFF000000),
+        surfaceVariantDark = Color(0xFF121212)
+    ),
+    OCEAN_BLUE(
+        title = "Ocean Blue",
+        description = "Deep sea blues and calm wave accents",
+        primaryLight = Color(0xFF0277BD),
+        secondaryLight = Color(0xFF00838F),
+        tertiaryLight = Color(0xFF00695C),
+        backgroundLight = Color(0xFFF0F8FF),
+        surfaceLight = Color(0xFFFFFFFF),
+        surfaceVariantLight = Color(0xFFE1F5FE),
+        primaryDark = Color(0xFF81D4FA),
+        secondaryDark = Color(0xFF4DD0E1),
+        tertiaryDark = Color(0xFF80CBC4),
+        backgroundDark = Color(0xFF000A12),
+        surfaceDark = Color(0xFF001524),
+        surfaceVariantDark = Color(0xFF00223E)
     );
 
     val displayName: String get() = title

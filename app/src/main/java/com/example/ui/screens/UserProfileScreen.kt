@@ -287,7 +287,7 @@ fun UserProfileScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = email.ifBlank { "rs6845452@gmail.com" },
+                        text = email.ifBlank { "hello@focus.app" },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

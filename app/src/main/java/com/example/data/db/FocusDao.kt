@@ -34,4 +34,7 @@ interface FocusDao {
 
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE isEmergencyUnlocked = 1")
     fun getEmergencyUnlocksCount(): Flow<Int>
+
+    @Query("DELETE FROM focus_sessions")
+    suspend fun clearAllSessions()
 }

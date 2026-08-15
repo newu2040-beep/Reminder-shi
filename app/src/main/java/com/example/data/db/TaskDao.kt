@@ -56,4 +56,7 @@ interface TaskDao {
 
     @Query("SELECT COUNT(*) FROM tasks")
     fun getTotalTasksCount(): Flow<Int>
+
+    @Query("DELETE FROM tasks")
+    suspend fun clearAllTasks()
 }

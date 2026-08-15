@@ -106,6 +106,27 @@ fun SettingsScreen(
             .ifBlank { "RS" }
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var showResetDialog by remember { mutableStateOf(false) }
+
+    val exportCsvLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.generateReportCsv(context, uri)
+            android.widget.Toast.makeText(context, "Report exported successfully", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val exportTxtLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.generateReportCsv(context, uri) // Reuse CSV logic for TXT format since they're both text
+            android.widget.Toast.makeText(context, "Report exported successfully", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -402,6 +423,52 @@ fun SettingsScreen(
                 }
             }
 
+            // Data Management Section
+            item {
+                SettingsSectionCard(title = "Data Management", icon = Icons.Default.Shield) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { exportCsvLauncher.launch("remindershi_report.csv") }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Export Report as CSV", style = MaterialTheme.typography.bodyMedium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                        
+                        androidx.compose.material3.Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                        
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { exportTxtLauncher.launch("remindershi_report.txt") }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Export Report as TXT", style = MaterialTheme.typography.bodyMedium)
+                            Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+
+                        androidx.compose.material3.Divider(color = MaterialTheme.colorScheme.outlineVariant)
+                        
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showResetDialog = true }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Reset App Data", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+
             // About REMINDERSHI
             item {
                 SettingsSectionCard(title = "About", icon = Icons.Default.Info) {
@@ -465,6 +532,35 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showPinDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Reset App Data", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) },
+            text = {
+                Text("Are you sure you want to delete all tasks, focus sessions, stats, and settings? This action cannot be undone.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showResetDialog = false
+                        viewModel.resetAppData {
+                            onNavigateBack() // Go back after resetting
+                        }
+                    },
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Reset All")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
                     Text("Cancel")
                 }
             }

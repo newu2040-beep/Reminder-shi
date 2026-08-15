@@ -152,4 +152,10 @@ class TaskRepository(
             )
         }
     }
+
+    suspend fun clearAllData() {
+        taskDao.clearAllTasks()
+        proofDao.clearAllProofs()
+        focusDao.clearAllSessions()
+    }
 }

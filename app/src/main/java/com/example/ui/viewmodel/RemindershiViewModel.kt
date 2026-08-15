@@ -24,9 +24,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class RemindershiViewModel(application: Application) : AndroidViewModel(application) {
@@ -68,7 +70,7 @@ class RemindershiViewModel(application: Application) : AndroidViewModel(applicat
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "RS")
 
     val userEmail: StateFlow<String> = prefs.userEmail
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "rs6845452@gmail.com")
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "hello@focus.app")
 
     val userBio: StateFlow<String> = prefs.userBio
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "Locking distractions & staying accountable.")
@@ -389,6 +391,43 @@ class RemindershiViewModel(application: Application) : AndroidViewModel(applicat
             taskRepo.emergencyUnlock(task)
             appBlockerRepo.stopBlockerService()
             AudioHapticHelper.playButtonClickHaptic(getApplication())
+        }
+    }
+
+    fun resetAppData(onComplete: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            taskRepo.clearAllData()
+            prefs.clearAll()
+            withContext(Dispatchers.Main) {
+                onComplete()
+            }
+        }
+    }
+
+    fun generateReportCsv(context: android.content.Context, uri: android.net.Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val tasks = taskRepo.allTasks.firstOrNull() ?: emptyList()
+                val proofs = taskRepo.allProofs.firstOrNull() ?: emptyList()
+                val sessions = taskRepo.allFocusSessions.firstOrNull() ?: emptyList()
+                
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                    writer.write("--- REMINDERSHI EXPORT REPORT ---\n\n")
+                    writer.write("TASKS\n")
+                    writer.write("ID,Title,Category,Priority,Completed\n")
+                    tasks.forEach { t ->
+                        writer.write("${t.id},\"${t.title}\",${t.category.name},${t.priority.name},${t.isCompleted}\n")
+                    }
+                    
+                    writer.write("\nFOCUS SESSIONS\n")
+                    writer.write("ID,TaskTitle,Duration(s),DistractionsBlocked\n")
+                    sessions.forEach { s ->
+                        writer.write("${s.id},\"${s.taskTitle}\",${s.durationSeconds},${s.distractionAttemptsBlocked}\n")
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }
